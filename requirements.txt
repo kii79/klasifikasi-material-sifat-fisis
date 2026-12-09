@@ -1,0 +1,9 @@
+@"
+streamlit
+numpy
+pandas
+plotly
+pillow
+scikit-learn
+openpyxl
+"@ | Out-File -FilePath "requirements.txt" -Encoding utf8
