@@ -486,23 +486,27 @@ def simpan_riwayat_data(jenis_aktivitas: str, kata_kunci_atau_sampel: str, ringk
         )
 
 
+def _muat_font_pil(ukuran: int, bold: bool = False):
+    kandidat = ["arialbd.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"] if bold else ["arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf"]
+    for f_name in kandidat:
+        try:
+            return ImageFont.truetype(f_name, ukuran)
+        except Exception:
+            continue
+    return ImageFont.load_default()
+
+
 @st.cache_data
 def buat_gambar_flowchart_bawaan() -> bytes:
-    """Menghasilkan gambar Diagram Alir Lengkap (Dark Academia) secara otomatis agar kebal blokir OneDrive."""
+    """Menghasilkan gambar Diagram Alir Lengkap (Dark Academia) secara otomatis agar langsung tampil di Cloud."""
     W, H = 1920, 1080
     img = Image.new("RGB", (W, H), "#F4ECE1")
     draw = ImageDraw.Draw(img)
 
-    try:
-        font_title = ImageFont.truetype("arialbd.ttf", 38)
-        font_box_b = ImageFont.truetype("arialbd.ttf", 18)
-        font_box = ImageFont.truetype("arial.ttf", 17)
-        font_small = ImageFont.truetype("arialbd.ttf", 16)
-    except Exception:
-        font_title = ImageFont.load_default()
-        font_box_b = ImageFont.load_default()
-        font_box = ImageFont.load_default()
-        font_small = ImageFont.load_default()
+    font_title = _muat_font_pil(38, bold=True)
+    font_box_b = _muat_font_pil(18, bold=True)
+    font_box = _muat_font_pil(17, bold=False)
+    font_small = _muat_font_pil(16, bold=True)
 
     draw.rectangle([16, 16, W - 16, H - 16], outline="#8C6D46", width=4)
 
@@ -650,6 +654,102 @@ def buat_gambar_flowchart_bawaan() -> bytes:
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
+
+
+@st.cache_data
+def buat_gambar_dokumentasi_bawaan() -> list[tuple[str, bytes]]:
+    """Menghasilkan 4 kartu foto dokumentasi antarmuka sistem bawaan agar langsung tampil di Cloud."""
+    font_h = _muat_font_pil(26, bold=True)
+    font_sub = _muat_font_pil(18, bold=True)
+    font_b = _muat_font_pil(16, bold=False)
+
+    kartu_specs = [
+        (
+            "Dokumentasi 1: Antarmuka Beranda & Katalog 10 Golongan Material",
+            "MODUL BERANDA • IDENTITAS FISIKA B & PERBANDINGAN HEAD-TO-HEAD",
+            [
+                "• Menampilkan ringkasan 200 spesimen material dari 10 golongan fisis utama.",
+                "• Kartu profil kelompok pengembang: Azkia, Thalita, dan Hytalita (Fisika B).",
+                "• Komparasi Head-to-Head dua spesimen (densitas, modulus Young, titik leleh).",
+                "• Visualisasi kisi kristal 3D interaktif (BCC, Polimer, Ionik) & kurva sebaran."
+            ],
+            [("200 Spesimen", "Arsip Aktif"), ("10 Golongan", "Klasifikasi Fisis"), ("Kisi 3D", "Interaktif")]
+        ),
+        (
+            "Dokumentasi 2: Manajemen Database & Fitur Save As (.xlsx / .csv)",
+            "MODUL DATA MATERIAL • PENCARIAN, RIWAYAT & EKSPOR FILE MANDIRI",
+            [
+                "• Pencarian cepat berdasarkan nama material, kode sampel, golongan, dan kelistrikan.",
+                "• Pencatatan otomatis hasil pencarian, klasifikasi, dan simulasi ke Riwayat Sesi.",
+                "• Fitur Save As langsung ke format Microsoft Excel (.xlsx) dan CSV (.csv).",
+                "• Formulir tambah spesimen baru serta fitur impor gabungan/pengganti dataset."
+            ],
+            [("Filter Cepat", "Multi-Kriteria"), ("Save As File", ".xlsx & .csv"), ("Impor Data", "Mandiri")]
+        ),
+        (
+            "Dokumentasi 3: Prediksi Klasifikasi AI & Pemindaian Kamera Visual",
+            "MODUL KLASIFIKASI AI & VISUAL KAMERA • RANDOM FOREST & EKSTRAKSI KILAP",
+            [
+                "• Prediksi golongan material dari 6 parameter fisis + 5 Preset Laboratorium.",
+                "• Menampilkan 3 spesimen database paling mirip beserta persentase kemiripan.",
+                "• Pemindaian permukaan sampel via Webcam atau foto untuk ekstraksi indeks kilap.",
+                "• Estimasi otomatis golongan (Logam, Kaca/Amorf, Polimer, atau Komposit)."
+            ],
+            [("Random Forest", "120 Trees"), ("Top-3 Mirip", "Similarity %"), ("Optik Kamera", "Indeks Kilap")]
+        ),
+        (
+            "Dokumentasi 4: 4 Simulasi Eksperimen Fisika & Evaluasi Model AI",
+            "MODUL SIMULASI FISIKA & EVALUASI • ARCHIMEDES, OHM, HOOKE, FOURIER",
+            [
+                "• Simulasi gaya apung Archimedes (Terapung, Melayang, Tenggelam) dalam 4 fluida.",
+                "• Uji rangkaian listrik Hukum Ohm, uji tarik Hukum Hooke, dan konduksi Fourier.",
+                "• Peta Ashby 2D (Densitas vs Modulus Young) & grafik Radar ternormalisasi.",
+                "• Evaluasi performa model Random Forest vs KNN lengkap dengan Confusion Matrix."
+            ],
+            [("4 Simulasi", "Hukum Fisika"), ("Peta Ashby", "2D & Radar"), ("Akurasi AI", "Confusion Matrix")]
+        ),
+    ]
+
+    hasil = []
+    W, H = 1040, 620
+    for judul, subjudul, poin_list, badges in kartu_specs:
+        img = Image.new("RGB", (W, H), "#FAF5EC")
+        draw = ImageDraw.Draw(img)
+
+        # Bingkai & Header Dark Academia
+        draw.rectangle([8, 8, W - 8, H - 8], outline="#8C6D46", width=4)
+        draw.rectangle([8, 8, W - 8, 122], fill="#2A2018", outline="#B68F54", width=3)
+        draw.text((34, 28), subjudul, font=font_sub, fill="#D4AF37")
+        draw.text((34, 62), judul, font=font_h, fill="#F3E5AB")
+
+        # 3 Kotak KPI Mini di Tengah
+        box_w = 300
+        start_x = 34
+        for idx_b, (b_top, b_bot) in enumerate(badges):
+            bx1 = start_x + idx_b * (box_w + 36)
+            bx2 = bx1 + box_w
+            draw.rounded_rectangle([bx1, 148, bx2, 245], radius=10, fill="#EFE2CE", outline="#8C6D46", width=2)
+            draw.line([bx1, 152, bx2, 152], fill="#7C2D12", width=5)
+            draw.text((bx1 + 22, 168), b_top, font=font_h, fill="#7C2D12")
+            draw.text((bx1 + 22, 206), b_bot, font=font_sub, fill="#5C4632")
+
+        # Kotak Rincian Fitur Terdokumentasi
+        draw.rounded_rectangle([34, 272, W - 34, 545], radius=10, fill="#FFFFFF", outline="#B68F54", width=2)
+        draw.text((56, 292), "Fitur Utama yang Teruji pada Modul Ini:", font=font_sub, fill="#7C2D12")
+        cy = 335
+        for poin in poin_list:
+            draw.text((56, cy), poin, font=font_b, fill="#2B2118")
+            cy += 48
+
+        # Footer Kartu
+        draw.rectangle([34, 560, W - 34, 596], fill="#EAE0D0", outline="#8C6D46", width=1)
+        draw.text((50, 569), "Proyek Algoritma dan Pemrograman • Azkia, Thalita, Hytalita (Fisika B)", font=font_b, fill="#5C4632")
+
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        hasil.append((judul, buf.getvalue()))
+
+    return hasil
 
 
 def cari_gambar_lokal() -> tuple[list[str], list[str]]:
@@ -1572,9 +1672,8 @@ elif menu == "Panduan & About Us":
                 for fc_path in flowchart_lokal:
                     try:
                         with Image.open(fc_path) as img_fc:
-                            img_rgb = img_fc.convert("RGB")
                             st.image(
-                                img_rgb,
+                                img_fc.convert("RGB"),
                                 caption=f"Diagram Alir Lengkap: {os.path.basename(fc_path)}",
                                 width="stretch"
                             )
@@ -1642,21 +1741,32 @@ elif menu == "Panduan & About Us":
     with tab_galeri:
         with st.container(border=True):
             st.markdown("### Galeri Foto Dokumentasi Pengerjaan & Pengujian Sistem")
+            doc_tampil = False
             if doc_lokal:
                 cols_doc = st.columns(2)
-                for idx_d, d_path in enumerate(doc_lokal):
-                    with cols_doc[idx_d % 2]:
-                        try:
-                            with Image.open(d_path) as img_doc:
+                idx_valid = 0
+                for d_path in doc_lokal:
+                    try:
+                        with Image.open(d_path) as img_doc:
+                            rgb_doc = img_doc.convert("RGB")
+                            with cols_doc[idx_valid % 2]:
                                 st.image(
-                                    img_doc.convert("RGB"),
-                                    caption=f"Dokumentasi {idx_d + 1}: {os.path.basename(d_path)}",
+                                    rgb_doc,
+                                    caption=f"Dokumentasi {idx_valid + 1}: {os.path.basename(d_path)}",
                                     width="stretch"
                                 )
-                        except Exception:
-                            st.warning(f"File '{os.path.basename(d_path)}' sedang disinkronkan OneDrive. Klik kanan file di Explorer -> pilih 'Always keep on this device'.")
-            else:
-                st.info("Letakkan foto screenshot dokumentasi di folder proyek yang sama dengan `app.py`, atau unggah beberapa foto sekaligus di bawah ini:")
+                            idx_valid += 1
+                            doc_tampil = True
+                    except Exception:
+                        pass
+
+            # Jika file fisik tidak ada di Cloud (atau terkunci OneDrive), tampilkan 4 kartu dokumentasi sistem otomatis
+            if not doc_tampil:
+                kartu_doc_bawaan = buat_gambar_dokumentasi_bawaan()
+                cols_bawaan = st.columns(2)
+                for idx_kb, (cap_kb, bytes_kb) in enumerate(kartu_doc_bawaan):
+                    with cols_bawaan[idx_kb % 2]:
+                        st.image(bytes_kb, caption=cap_kb, width="stretch")
 
             up_docs = st.file_uploader(
                 "Unggah Foto Dokumentasi Tambahan (bisa pilih lebih dari satu):",
