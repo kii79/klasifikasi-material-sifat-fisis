@@ -496,15 +496,6 @@ def _muat_font_pil(ukuran: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-def _muat_font_mono_pil(ukuran: int):
-    for f_name in ["consola.ttf", "DejaVuSansMono.ttf", "LiberationMono-Regular.ttf", "arial.ttf"]:
-        try:
-            return ImageFont.truetype(f_name, ukuran)
-        except Exception:
-            continue
-    return ImageFont.load_default()
-
-
 @st.cache_data
 def buat_gambar_flowchart_bawaan() -> bytes:
     """Menghasilkan gambar Diagram Alir Lengkap (Dark Academia) secara otomatis agar langsung tampil di Cloud."""
@@ -665,146 +656,8 @@ def buat_gambar_flowchart_bawaan() -> bytes:
     return buf.getvalue()
 
 
-@st.cache_data
-def buat_gambar_dokumentasi_bawaan() -> list[tuple[str, bytes]]:
-    """Menghasilkan 2 screenshot dokumentasi pengembangan VS Code agar langsung tampil di Cloud tanpa upload manual."""
-    font_ui = _muat_font_pil(14, bold=False)
-    font_ui_b = _muat_font_pil(14, bold=True)
-    font_code = _muat_font_mono_pil(15)
-
-    specs = [
-        (
-            "Dokumentasi 1: Screenshot 2026-12-03 112100.jpg — Pengkodean Analisis Visual RGB & Uji Terminal",
-            "guinya",
-            ["Welcome", "app.py"],
-            "app.py > rgb_df & visual_kamera",
-            [
-                ("712", "rgb_df = pd.DataFrame({", "#DCDCAA"),
-                ("713", "    \"Kanal\": [\"Merah (R)\", \"Hijau (G)\", \"Biru (B)\"],", "#CE9178"),
-                ("714", "    \"Intensitas (%)\": [round(r_mean * 100, 1), round(g_mean * 100, 1)]", "#9CDCFE"),
-                ("715", "})", "#D4D4D4"),
-                ("716", "fig_rgb = px.bar(rgb_df, x=\"Kanal\", y=\"Intensitas (%)\", color_d...", "#4EC9B0"),
-                ("717", "fig_rgb.update_layout(height=200, showlegend=False, plot_bgcolo...", "#DCDCAA"),
-                ("718", "st.plotly_chart(fig_rgb, width=\"stretch\")", "#569CD6"),
-                ("719", "", "#D4D4D4"),
-                ("721", "kolom_num = [\"Densitas (g/cm3)\", \"Konduktivitas Termal (W/mK)\"]", "#9CDCFE"),
-                ("722", "c1, c2 = st.columns(2)", "#4EC9B0"),
-                ("724", "x_axis = st.selectbox(\"Sumbu X:\", kolom_num, index=0)", "#CE9178"),
-                ("726", "y_axis = st.selectbox(\"Sumbu Y:\", kolom_num, index=2)", "#CE9178"),
-            ],
-            [
-                "PS C:\\Users\\Thalita\\OneDrive\\guinya> & 'C:\\Users\\Thalita\\AppData\\Local\\Programs\\Python\\Python313\\python.exe' -m streamlit run app.py",
-                "2026-12-03 11:20:28.140 Local URL: http://localhost:8501",
-                "Status: Pengujian Modul Ekstraksi RGB & Grafik Scatter Interaktif Berhasil Dijalankan."
-            ],
-            "Ln 1018, Col 51   Spaces: 4   UTF-8   CRLF   {} Python   Python 3.13 (64-bit)"
-        ),
-        (
-            "Dokumentasi 2: Screenshot 2026-12-03 112126.jpg — Simulasi Hukum Archimedes & Konfigurasi Tema",
-            "material akademia",
-            ["Welcome", "app.py", "config.toml"],
-            "app.py > simulasi_archimedes",
-            [
-                ("1140", "if status_apung == \"TERAPUNG\":", "#C586C0"),
-                ("1141", "    y_bawah = permukaan_air - (rasio_celup * tinggi_balok)", "#9CDCFE"),
-                ("1142", "elif status_apung == \"MELAYANG\":", "#C586C0"),
-                ("1143", "    y_bawah = 3.2", "#B5CEA8"),
-                ("1144", "else:", "#C586C0"),
-                ("1145", "    y_bawah = 1.05", "#B5CEA8"),
-                ("1147", "y_atas = y_bawah + tinggi_balok", "#9CDCFE"),
-                ("1148", "y_tengah = (y_bawah + y_atas) / 2.0", "#9CDCFE"),
-                ("1149", "warna_cairan = \"rgba(182, 143, 84, 0.35)\" if rho_f < 2.0 else ...", "#CE9178"),
-                ("1151", "fig_bejana = go.Figure()", "#4EC9B0"),
-                ("1152", "fig_bejana.add_shape(type=\"rect\", x0=2.0, y0=1.0, x1=8.0, y1=p...", "#DCDCAA"),
-                ("1153", "fig_bejana.add_shape(type=\"line\", x0=2.0, y0=permukaan_air, x1...", "#DCDCAA"),
-            ],
-            [
-                "PS C:\\Users\\Thalita\\OneDrive\\material akademia> & 'C:\\Users\\Thalita\\AppData\\Local\\Programs\\Python\\Python313\\python.exe' -m streamlit run app.py",
-                "2026-12-03 11:21:26.085 Theme loaded: .streamlit/config.toml (Dark Academia Palette)",
-                "Status: Pengujian Simulasi Bejana Fluida Archimedes & Tema Kustom Berhasil Dijalankan."
-            ],
-            "Ln 1475, Col 73   Spaces: 4   UTF-8   CRLF   {} Python   Python 3.13 (64-bit)"
-        ),
-    ]
-
-    W, H = 1280, 680
-    hasil = []
-    for caption_str, folder_name, open_files, breadcrumb, code_lines, term_lines, status_str in specs:
-        img = Image.new("RGB", (W, H), "#1E1E1E")
-        draw = ImageDraw.Draw(img)
-
-        # Title bar VS Code
-        draw.rectangle([0, 0, W, 34], fill="#323233")
-        draw.text((16, 9), "File   Edit   Selection   View   Go   Run", font=font_ui, fill="#CCCCCC")
-        draw.rounded_rectangle([420, 5, 860, 29], radius=5, fill="#252526", outline="#454545", width=1)
-        draw.text((585, 9), folder_name, font=font_ui_b, fill="#E0E0E0")
-
-        # Activity bar kiri
-        draw.rectangle([0, 34, 48, H - 24], fill="#333333")
-        for idx_ic in range(5):
-            iy = 52 + idx_ic * 46
-            draw.rectangle([13, iy, 35, iy + 22], outline="#CCCCCC" if idx_ic == 0 else "#858585", width=2)
-
-        # Explorer sidebar
-        draw.rectangle([48, 34, 250, H - 24], fill="#252526")
-        draw.text((62, 44), "EXPLORER", font=font_ui_b, fill="#BBBBBB")
-        draw.text((62, 72), "v  OPEN EDITORS", font=font_ui_b, fill="#CCCCCC")
-        for idx_f, fname in enumerate(open_files):
-            fy = 98 + idx_f * 26
-            if fname == "app.py":
-                draw.rectangle([48, fy - 3, 250, fy + 21], fill="#37373D")
-            draw.text((74, fy), fname, font=font_ui, fill="#FFFFFF" if fname == "app.py" else "#CCCCCC")
-        draw.text((62, 190), f">  {folder_name.upper()}", font=font_ui_b, fill="#CCCCCC")
-
-        # Editor Tabs & Breadcrumb
-        draw.rectangle([250, 34, W, 68], fill="#252526")
-        tx = 250
-        for fname in open_files:
-            tw = 125
-            is_act = (fname == "app.py")
-            draw.rectangle([tx, 34, tx + tw, 68], fill="#1E1E1E" if is_act else "#2D2D2D")
-            if is_act:
-                draw.line([tx, 35, tx + tw, 35], fill="#007ACC", width=2)
-            draw.text((tx + 18, 43), fname, font=font_ui_b if is_act else font_ui, fill="#FFFFFF" if is_act else "#969696")
-            tx += tw + 2
-
-        draw.rectangle([250, 68, W, 92], fill="#1E1E1E")
-        draw.text((266, 72), breadcrumb, font=font_ui, fill="#9CDCFE")
-
-        # Area Kode Python
-        cy = 102
-        for lnum, code_txt, col_hex in code_lines:
-            draw.text((266, cy), f"{lnum:>4}", font=font_code, fill="#858585")
-            draw.text((322, cy), code_txt, font=font_code, fill=col_hex)
-            cy += 25
-
-        # Panel Terminal Bawah
-        term_y = 430
-        draw.rectangle([250, term_y, W, H - 24], fill="#181818")
-        draw.line([250, term_y, W, term_y], fill="#414141", width=2)
-        draw.text((268, term_y + 10), "PROBLEMS     OUTPUT     DEBUG CONSOLE     TERMINAL     PORTS", font=font_ui_b, fill="#CCCCCC")
-        draw.line([545, term_y + 30, 622, term_y + 30], fill="#007ACC", width=2)
-
-        ty = term_y + 44
-        for idx_t, t_line in enumerate(term_lines):
-            t_col = "#4EC9B0" if idx_t == 0 else ("#CE9178" if idx_t == 1 else "#DCDCAA")
-            draw.text((268, ty), t_line, font=font_code, fill=t_col)
-            ty += 34
-
-        # Status Bar Bawah
-        draw.rectangle([0, H - 24, W, H], fill="#007ACC")
-        draw.text((16, H - 20), "main*   0 errors, 0 warnings", font=font_ui, fill="#FFFFFF")
-        draw.text((W - 510, H - 20), status_str, font=font_ui, fill="#FFFFFF")
-
-        buf = io.BytesIO()
-        img.save(buf, format="PNG")
-        hasil.append((caption_str, buf.getvalue()))
-
-    return hasil
-
-
 def cari_gambar_lokal() -> tuple[list[str], list[str]]:
-    """Memindai file flowchart dan screenshot dokumentasi langsung di direktori app.py."""
+    """Memindai file flowchart dan foto dokumentasi asli yang diunggah di repositori."""
     ekstensi = (".png", ".jpg", ".jpeg", ".webp")
     flowchart_files = []
     doc_files = []
@@ -1811,16 +1664,15 @@ elif menu == "Panduan & About Us":
                     except Exception:
                         pass
 
-            # Jika file fisik tidak ada di Cloud, tampilkan 2 screenshot dokumentasi pengerjaan VS Code bawaan
             if not doc_tampil:
-                kartu_doc_bawaan = buat_gambar_dokumentasi_bawaan()
-                cols_bawaan = st.columns(2)
-                for idx_kb, (cap_kb, bytes_kb) in enumerate(kartu_doc_bawaan):
-                    with cols_bawaan[idx_kb % 2]:
-                        st.image(bytes_kb, caption=cap_kb, width="stretch")
+                st.info(
+                    "Belum ada file foto dokumentasi asli (.jpg / .png) yang terdeteksi di repositori GitHub. "
+                    "Unggah foto dokumentasi asli Anda ke repositori GitHub (Add file -> Upload files) agar tampil permanen di sini, "
+                    "atau pilih foto sementara di bawah ini:"
+                )
 
             up_docs = st.file_uploader(
-                "Unggah Foto Dokumentasi Tambahan (bisa pilih lebih dari satu):",
+                "Unggah Foto Dokumentasi Sementara (bisa pilih lebih dari satu):",
                 type=["png", "jpg", "jpeg", "webp"],
                 accept_multiple_files=True,
                 key="up_doc_gallery"
